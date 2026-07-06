@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Manage — {{ election.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        {% if election.status == 'active' %}<span class="badge badge-active">Open</span>
+        {% elif election.status == 'upcoming' %}<span class="badge badge-upcoming">Upcoming</span>
+        {% else %}<span class="badge badge-closed">Closed</span>{% endif %}
+        <h2>{{ election.title }}</h2>
+        <p>{{ election.start_date.strftime('%d %b %Y, %H:%M') }} &rarr; {{ election.end_date.strftime('%d %b %Y, %H:%M') }} UTC</p>
+      </div>
+      <a href="{{ url_for('admin.add_candidate', election_id=election.id) }}" class="btn btn-primary">+ Add candidate</a>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Candidates &amp; live tally</h3>
+        {% if candidates %}
+          {% for c in candidates %}
+            {% set pct = ((c.vote_count / total) * 100) | round(1) %}
+            <div class="result-row">
+              <div class="r-top">
+                <span class="r-name">{{ c.name }}{% if c.party %} <span style="color:var(--charcoal-soft);font-weight:400;">— {{ c.party }}</span>{% endif %}</span>
+                <span class="r-pct">{{ c.vote_count }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" data-pct="{{ pct }}" style="background:{{ c.color }};width:0%"></div>
+              </div>
+            </div>
+            {% if c.vote_count == 0 %}
+              <form method="POST" action="{{ url_for('admin.delete_candidate', candidate_id=c.id) }}" style="margin:-10px 0 14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Remove {{ c.name }} from the ballot?')">Remove</button>
+              </form>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <p>No candidates added yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3>Election details</h3>
+        <p>{{ election.description }}</p>
+        <div class="field-hint">Total votes cast</div>
+        <div class="stat-num" style="font-family:'Fraunces',serif;font-size:1.8rem;color:var(--ink);">{{ election.total_votes }}</div>
+        <hr style="border:none;border-top:1px solid var(--paper-line);margin:18px 0;">
+        <a href="{{ url_for('main.results', election_id=election.id) }}" class="btn btn-ghost btn-block">View public results page</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

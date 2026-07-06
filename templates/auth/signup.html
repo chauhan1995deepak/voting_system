@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Register to vote — VoteSecure{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <span class="kicker">New voter registration</span>
+    <h1>Create your account</h1>
+    <p class="sub">Registration takes under a minute. You'll need your voter ID.</p>
+
+    <div class="form-card">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          {{ form.full_name.label }}
+          {{ form.full_name(placeholder="Jordan Alvarez") }}
+          {% if form.full_name.errors %}
+            <ul class="errors">{% for e in form.full_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          {{ form.email.label }}
+          {{ form.email(placeholder="you@example.com") }}
+          {% if form.email.errors %}
+            <ul class="errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          {{ form.voter_id.label }}
+          {{ form.voter_id(placeholder="e.g. VTR-10293") }}
+          <div class="field-hint">The unique ID issued by your election office.</div>
+          {% if form.voter_id.errors %}
+            <ul class="errors">{% for e in form.voter_id.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-split">
+          <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(placeholder="At least 8 characters") }}
+            {% if form.password.errors %}
+              <ul class="errors">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            {{ form.confirm_password.label }}
+            {{ form.confirm_password(placeholder="Repeat password") }}
+            {% if form.confirm_password.errors %}
+              <ul class="errors">{% for e in form.confirm_password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+    </div>
+
+    <p class="auth-switch">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

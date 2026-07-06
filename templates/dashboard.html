@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My ballots — VoteSecure{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Voter dashboard</span>
+        <h2>Hello, {{ current_user.full_name.split(' ')[0] }}</h2>
+        <p>Voter ID <span class="mono">{{ current_user.voter_id }}</span></p>
+      </div>
+    </div>
+
+    {% if elections %}
+      <div class="grid grid-3">
+        {% for e in elections %}
+          <div class="election-card">
+            <div class="ec-body">
+              {% if e.status == 'active' %}
+                <span class="badge badge-active">Voting open</span>
+              {% elif e.status == 'upcoming' %}
+                <span class="badge badge-upcoming">Opens soon</span>
+              {% else %}
+                <span class="badge badge-closed">Closed</span>
+              {% endif %}
+              <h3>{{ e.title }}</h3>
+              <p class="ec-desc">{{ e.description }}</p>
+              <div class="ec-meta">
+                {% if e.status == 'active' %}
+                  <span data-countdown="{{ e.end_date.isoformat() }}" data-expired-label="Closing…">calculating…</span>
+                {% elif e.status == 'upcoming' %}
+                  Opens {{ e.start_date.strftime('%d %b, %Y · %H:%M UTC') }}
+                {% else %}
+                  Closed {{ e.end_date.strftime('%d %b, %Y') }}
+                {% endif %}
+              </div>
+            </div>
+            <div class="perforation"></div>
+            <div class="ec-stub">
+              <span class="mono" style="font-size:0.78rem;color:var(--charcoal-soft)">
+                {% if e.has_voted(current_user) %}Vote recorded{% else %}Not voted yet{% endif %}
+              </span>
+              {% if e.status == 'closed' %}
+                <a href="{{ url_for('main.results', election_id=e.id) }}" class="btn btn-ghost btn-sm">View results</a>
+              {% else %}
+                <a href="{{ url_for('main.election_detail', election_id=e.id) }}" class="btn btn-dark btn-sm">
+                  {% if e.has_voted(current_user) %}View receipt{% else %}Open ballot{% endif %}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <h3>No elections yet</h3>
+        <p>Your election office hasn't scheduled anything. Check back later.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

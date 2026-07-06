@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}VoteSecure — Vote from anywhere, verified every time{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Online Election Platform</span>
+    <h1>Every ballot counted. Every voter verified.</h1>
+    <p class="lede">
+      VoteSecure lets institutions run trustworthy digital elections — from student councils
+      to community boards — with role-based access, one-vote-per-person enforcement, and
+      results you can audit down to the last ballot.
+    </p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Go to my ballots</a>
+      {% else %}
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary">Register to vote</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light">I already have an account</a>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">{{ active|length + upcoming|length }}</div>
+        <div class="stat-label">Elections listed</div>
+      </div>
+      <div>
+        <div class="stat-num">1-voter-1-vote</div>
+        <div class="stat-label">Enforced at DB level</div>
+      </div>
+      <div>
+        <div class="stat-num">Instant</div>
+        <div class="stat-label">Verifiable receipts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Open now</span>
+        <h2>Elections accepting votes</h2>
+      </div>
+    </div>
+
+    {% if active %}
+      <div class="grid grid-3">
+        {% for e in active %}
+          <div class="election-card">
+            <div class="ec-body">
+              <span class="badge badge-active">Voting open</span>
+              <h3>{{ e.title }}</h3>
+              <p class="ec-desc">{{ e.description }}</p>
+              <div class="ec-meta">
+                <span data-countdown="{{ e.end_date.isoformat() }}" data-expired-label="Closing…">calculating…</span>
+              </div>
+            </div>
+            <div class="perforation"></div>
+            <div class="ec-stub">
+              <span class="mono" style="font-size:0.78rem;color:var(--charcoal-soft)">{{ e.candidates|length }} candidates</span>
+              {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.election_detail', election_id=e.id) }}" class="btn btn-dark btn-sm">Open ballot</a>
+              {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-dark btn-sm">Log in to vote</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state card">
+        <h3>No elections are open right now</h3>
+        <p>Check back soon, or view upcoming elections below.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if upcoming %}
+<section class="section section-tight" style="background:var(--paper-dim)">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Coming soon</span>
+        <h2>Scheduled elections</h2>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      {% for e in upcoming %}
+        <div class="election-card">
+          <div class="ec-body">
+            <span class="badge badge-upcoming">Opens soon</span>
+            <h3>{{ e.title }}</h3>
+            <p class="ec-desc">{{ e.description }}</p>
+            <div class="ec-meta">Opens {{ e.start_date.strftime('%d %b, %Y · %H:%M UTC') }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">How it works</span>
+        <h2>Three steps from registration to result</h2>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="how-card">
+        <div class="num">1</div>
+        <h3>Register once</h3>
+        <p>Create an account with your voter ID. Every voter ID and email can only be used once.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">2</div>
+        <h3>Cast your ballot</h3>
+        <p>Open any active election, choose a candidate, and confirm. The database blocks a second vote automatically.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">3</div>
+        <h3>Get a receipt</h3>
+        <p>Receive a unique receipt code the moment your vote is recorded, and view live results once polls close.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

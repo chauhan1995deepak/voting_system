@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ election.title }} — Ballot{% endblock %}
+
+{% block content %}
+
+<div class="ballot-header">
+  <div class="container">
+    {% if locked %}
+      <span class="badge badge-upcoming">Opens {{ election.start_date.strftime('%d %b, %Y · %H:%M UTC') }}</span>
+    {% else %}
+      <span class="badge badge-active">Voting open · closes {{ election.end_date.strftime('%d %b, %Y · %H:%M UTC') }}</span>
+    {% endif %}
+    <h1 style="color:#fff;margin-top:14px;">{{ election.title }}</h1>
+    <p style="color:#c7cee2;max-width:640px;">{{ election.description }}</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container-narrow">
+
+    {% if locked %}
+      <div class="empty-state card">
+        <h3>Ballot not yet open</h3>
+        <p>This election opens on {{ election.start_date.strftime('%d %b, %Y at %H:%M UTC') }}. Come back then to cast your vote.</p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-ghost">Back to my ballots</a>
+      </div>
+    {% elif not election.candidates %}
+      <div class="empty-state card">
+        <h3>No candidates on this ballot yet</h3>
+        <p>The election office hasn't published candidates. Check back soon.</p>
+      </div>
+    {% else %}
+      <form method="POST" data-ballot-form
+            action="{{ url_for('main.cast_vote', election_id=election.id, candidate_id=0) }}"
+            onsubmit="this.action = this.action.replace('/0', '/' + this.querySelector('input[type=radio]:checked').value);">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="candidate-list">
+          {% for c in election.candidates %}
+            <label class="candidate-option">
+              <input type="radio" name="candidate" value="{{ c.id }}">
+              <div class="candidate-card">
+                <div class="candidate-chip" style="background:{{ c.color }}">{{ c.initials }}</div>
+                <div class="candidate-info">
+                  <div class="c-name">{{ c.name }}</div>
+                  {% if c.party %}<div class="c-party">{{ c.party }}</div>{% endif %}
+                  {% if c.bio %}<div class="c-bio">{{ c.bio }}</div>{% endif %}
+                </div>
+                <div class="select-mark"></div>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="submit-bar">
+          <button type="submit" class="btn btn-primary btn-block" data-submit-vote disabled>
+            Select a candidate to continue
+          </button>
+        </div>
+      </form>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

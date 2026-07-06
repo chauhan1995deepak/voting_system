@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — VoteSecure{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow">
+    <div class="empty-state card">
+      <span class="badge badge-closed">Error {{ code }}</span>
+      <h3 style="margin-top:14px;">{{ message }}</h3>
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary" style="margin-top:10px;">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

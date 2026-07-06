@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}New election — VoteSecure{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container-narrow">
+    <span class="kicker">Election office</span>
+    <h2>Create a new election</h2>
+
+    <div class="form-card">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          {{ form.title.label }}
+          {{ form.title(placeholder="e.g. Student Council President — 2026") }}
+          {% if form.title.errors %}
+            <ul class="errors">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          {{ form.description.label }}
+          {{ form.description(placeholder="What is this election for, and who can vote?") }}
+          {% if form.description.errors %}
+            <ul class="errors">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-split">
+          <div class="form-group">
+            {{ form.start_date.label }}
+            {{ form.start_date() }}
+            {% if form.start_date.errors %}
+              <ul class="errors">{% for e in form.start_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            {{ form.end_date.label }}
+            {{ form.end_date() }}
+            {% if form.end_date.errors %}
+              <ul class="errors">{% for e in form.end_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create election</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

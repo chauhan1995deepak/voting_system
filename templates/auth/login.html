@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Log in — VoteSecure{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <span class="kicker">Welcome back</span>
+    <h1>Log in to vote</h1>
+    <p class="sub">Enter your credentials to access your ballots.</p>
+
+    <div class="form-card">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          {{ form.email.label }}
+          {{ form.email(placeholder="you@example.com", autofocus=true) }}
+          {% if form.email.errors %}
+            <ul class="errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          {{ form.password.label }}
+          {{ form.password(placeholder="Your password") }}
+          {% if form.password.errors %}
+            <ul class="errors">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+    </div>
+
+    <p class="auth-switch">New here? <a href="{{ url_for('auth.signup') }}">Register to vote</a></p>
+  </div>
+</div>
+{% endblock %}
